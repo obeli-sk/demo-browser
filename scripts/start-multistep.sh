@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Usage: start-multistep.sh <json-task> <pause-seconds>
 # Opens the session, then leaves the steps workflow paused for `just advance` and lets the
-# supervisor run.
+# supervisor run. Prints the run's IDs and saves them for the other recipes in .multistep.json.
 set -euo pipefail
 
 ffqn=demo:browser/todoapp-multistep.run
@@ -9,14 +9,20 @@ steps_ffqn=demo:browser/todoapp-steps.run-cancellable
 api=${OBELISK_API_URL:-http://127.0.0.1:5005}
 api=${api%/}
 
+# Shows a command's output only when it fails.
+quiet() {
+  local out
+  out=$("$@" 2>&1) || { printf '%s\n' "$out" >&2; return 1; }
+}
+
 get() {
   curl -fsS -H "Authorization: Bearer $OBELISK_API_TOKEN" -H accept:application/json "$api/v1/$1"
 }
 
 execution_id=$(obelisk generate execution-id)
-obelisk execution submit --paused --execution-id "$execution_id" "$ffqn" -- "$@" >/dev/null
+quiet obelisk execution submit --paused --execution-id "$execution_id" "$ffqn" -- "$@"
 # First step: open the session.
-obelisk execution advance "$execution_id" >/dev/null
+quiet obelisk execution advance "$execution_id"
 
 # The supervisor can take its next step once the session's ID is recorded.
 session=
@@ -32,7 +38,7 @@ if [ -z "$session" ]; then
 fi
 
 # Second step: submit the steps workflow, created paused, and the session timeout.
-obelisk execution advance --pause-submitted-executions "$execution_id" >/dev/null
+quiet obelisk execution advance --pause-submitted-executions "$execution_id"
 steps_id=
 for _ in $(seq 1 40); do
   steps_id=$(get "executions?show_derived=true&execution_id_prefix=$execution_id&function=$steps_ffqn" \
@@ -44,6 +50,7 @@ if [ -z "$steps_id" ]; then
   printf 'The steps workflow was not submitted. Check: obelisk execution logs --show-derived %s\n' "$execution_id" >&2
   exit 1
 fi
-obelisk execution unpause "$execution_id" >/dev/null
+quiet obelisk execution unpause "$execution_id"
 
-printf 'Session: %s\nExecution: %s\nSupervisor: %s\n' "$session" "$steps_id" "$execution_id"
+jq -n --arg session "$session" --arg steps "$steps_id" --arg supervisor "$execution_id" \
+  '{$session, $steps, $supervisor}' | tee .multistep.json

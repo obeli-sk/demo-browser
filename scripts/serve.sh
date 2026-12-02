@@ -3,9 +3,8 @@
 # system events.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export OBELISK_API_TOKEN=${OBELISK_API_TOKEN:-$(obelisk generate token)}
+: "${OBELISK_API_TOKEN:?Set it first: export OBELISK_API_TOKEN=\$(obelisk generate token)}"
 export BROWSER_URL=${BROWSER_URL:-http://127.0.0.1:9195}
-printf 'In other shells: export OBELISK_API_TOKEN=%s\n' "$OBELISK_API_TOKEN" >&2
 
 obelisknet-local browser --app app.toml &
 browser=$!

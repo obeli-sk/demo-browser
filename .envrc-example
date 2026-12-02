@@ -1,1 +1,4 @@
 use flake .
+
+# One token for every shell in this directory, so `just serve` and the CLI match.
+export OBELISK_API_TOKEN=$(cat .obelisk-token 2>/dev/null || obelisk generate token | tee .obelisk-token)

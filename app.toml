@@ -1,5 +1,6 @@
 app_name = "demo-browser"
 # The browser loads the task list from the loopback `debug` server.
+# Only debug sessions (`"target": "debug"`) may load it, and they may load nothing else.
 public_http_servers = ["debug"]
 
 [cloud]

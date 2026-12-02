@@ -1,4 +1,4 @@
-# The loopback server the cloud runs for debug sessions; obelisknet-local's --debug-port.
+# The loopback server the cloud runs for debug sessions; obelisknet-local reads its address here.
 [http_server.debug]
 listening_addr = "127.0.0.1:9092"
 

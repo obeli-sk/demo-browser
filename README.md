@@ -16,7 +16,9 @@ add a task to a task-list page and return the page's title and tasks:
 
 The page is a webhook of the app itself, served on the `debug` server, which listens only on
 loopback and which only debug sessions may load. The demo needs no external site, and the
-browser policy in `app.toml` allows nothing else.
+browser policy in `app.toml` allows nothing else. The host decides the server's address:
+`app.toml` names it as `${DEBUG_BASE_URL}`, and the workflows read it from the
+`config.debug-base-url` activity.
 
 ## How it works
 
@@ -24,8 +26,9 @@ browser policy in `app.toml` allows nothing else.
 todoapp-multistep.run (supervisor)
  ├── session.open ──────────────> POST   $BROWSER_URL/v1/sessions          {"target": "debug"}
  ├── todoapp-steps.run-cancellable
+ │    ├── config.debug-base-url ─> the debug server's address
  │    ├── session.steps "add" ──> POST   $BROWSER_URL/v1/sessions/{id}/steps
- │    │                            goto http://127.0.0.1:9092/ ── page webhook (debug server)
+ │    │                            goto $DEBUG_BASE_URL/ ── page webhook (debug server)
  │    │                            fill, click, evaluate
  │    └── session.steps "read" ─> POST   $BROWSER_URL/v1/sessions/{id}/steps
  └── session.close ─────────────> DELETE $BROWSER_URL/v1/sessions/{id}
@@ -108,8 +111,8 @@ obelisk cloud app push
 obelisk cloud app execution submit --follow demo:browser/todoapp.run -- '"Buy milk"'
 ```
 
-The cloud binds `BROWSER_URL` to the browser service and runs the `debug` server on the VM's
-loopback. A browser needs at least 512 MiB of `cloud.memory`.
+The cloud binds `BROWSER_URL` to the browser service, runs the `debug` server on the VM's
+loopback and sets `DEBUG_BASE_URL` to its address. A browser needs at least 512 MiB of `cloud.memory`.
 
 ## Files
 
@@ -117,7 +120,7 @@ loopback. A browser needs at least 512 MiB of `cloud.memory`.
 | --- | --- |
 | `src/workflow/run.js` | The single-step workflow |
 | `src/workflow/multistep.js`, `steps.js` | The session supervisor and its steps |
-| `src/activity/` | One request to the browser service each |
+| `src/activity/` | One request to the browser service each, and the debug server's address |
 | `src/webhook/page.js` | The task-list page |
 | `app.toml` | The browser integration and what the browser and components may reach |
 | `deployment.toml` | Components and their outbound HTTP |

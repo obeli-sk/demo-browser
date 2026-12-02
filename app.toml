@@ -12,11 +12,12 @@ max_ttl.minutes = 60
 
 # Debug sessions may load only the task list page.
 [[cloud.integrations.browser.allowed_host]]
-url_prefix = "http://127.0.0.1:9092/"
+url_prefix = "${DEBUG_BASE_URL}"
 methods = ["GET"]
 
 [public_env]
-BROWSER_URL = {}
+BROWSER_URL = {} # Cloud sets this variable based on `cloud.integrations.browser`, locally it is set by `Justfile`
+DEBUG_BASE_URL = { type = "internal", source = "http-server-url", http_server = "debug" }
 
 [[outbound_http.allowed_host]]
 url_prefix = "${BROWSER_URL}"

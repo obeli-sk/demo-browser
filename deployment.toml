@@ -64,6 +64,14 @@ url_prefix = "${BROWSER_URL}"
 url_regex_suffix = "/v1/sessions/[A-Za-z0-9_-]+/log$"
 methods = ["GET"]
 
+# The `debug` server's base URL, which the host decides.
+[[activity_js]]
+ffqn = "demo:browser/config.debug-base-url"
+location = "src/activity/debug-base-url.js"
+params = []
+return_type = "result<string, string>"
+env_vars = ["DEBUG_BASE_URL"]
+
 [[workflow_js]]
 ffqn = "demo:browser/todoapp.run"
 location = "src/workflow/run.js"

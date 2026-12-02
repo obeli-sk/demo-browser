@@ -18,7 +18,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-obelisknet-local browser --app app.toml >>"$log" 2>&1 &
+obelisknet-local browser --app app.toml --server-config server.toml >>"$log" 2>&1 &
 pids+=($!)
 obelisk server run --server-config server.toml --app-config app.toml --deployment deployment.toml >>"$log" 2>&1 &
 pids+=($!)

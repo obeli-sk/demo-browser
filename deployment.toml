@@ -1,0 +1,99 @@
+# Browser session activities, one request to the browser service each.
+[[activity_js]]
+ffqn = "demo:browser/session.open"
+location = "src/activity/open.js"
+params = [{ name = "ttl-s", type = "u32" }]
+return_type = "result<string, string>"
+max_retries = 2
+env_vars = ["BROWSER_URL"]
+[[activity_js.allowed_host]]
+url_prefix = "${BROWSER_URL}"
+url_regex_suffix = "/v1/sessions$"
+methods = ["POST"]
+
+# Runs a batch of steps and returns the service's JSON response.
+[[activity_js]]
+ffqn = "demo:browser/session.steps"
+location = "src/activity/steps.js"
+params = [
+  { name = "session", type = "string" },
+  { name = "idempotency-key", type = "string" },
+  { name = "steps", type = "string" },
+]
+return_type = "result<string, string>"
+max_retries = 2
+env_vars = ["BROWSER_URL"]
+[[activity_js.allowed_host]]
+url_prefix = "${BROWSER_URL}"
+url_regex_suffix = "/v1/sessions/[A-Za-z0-9_-]+/steps$"
+methods = ["POST"]
+
+[[activity_js]]
+ffqn = "demo:browser/session.close"
+location = "src/activity/close.js"
+params = [{ name = "session", type = "string" }]
+return_type = "result<_, string>"
+max_retries = 3
+env_vars = ["BROWSER_URL"]
+[[activity_js.allowed_host]]
+url_prefix = "${BROWSER_URL}"
+url_regex_suffix = "/v1/sessions/[A-Za-z0-9_-]+$"
+methods = ["DELETE"]
+
+# Open sessions with the executions that started them, for `just sessions`.
+[[activity_js]]
+ffqn = "demo:browser/session.list"
+location = "src/activity/list.js"
+params = []
+return_type = "result<string, string>"
+env_vars = ["BROWSER_URL"]
+[[activity_js.allowed_host]]
+url_prefix = "${BROWSER_URL}"
+url_regex_suffix = "/v1/sessions$"
+methods = ["GET"]
+
+# What a session loaded, was refused, and ran, for `just log`.
+[[activity_js]]
+ffqn = "demo:browser/session.log"
+location = "src/activity/log.js"
+params = [{ name = "session", type = "string" }]
+return_type = "result<string, string>"
+env_vars = ["BROWSER_URL"]
+[[activity_js.allowed_host]]
+url_prefix = "${BROWSER_URL}"
+url_regex_suffix = "/v1/sessions/[A-Za-z0-9_-]+/log$"
+methods = ["GET"]
+
+[[workflow_js]]
+ffqn = "demo:browser/todoapp.run"
+location = "src/workflow/run.js"
+params = [{ name = "task", type = "string" }]
+return_type = "result<record { title: string, tasks: list<string> }, string>"
+
+# Cleanup supervisor: owns the session and always closes it.
+[[workflow_js]]
+ffqn = "demo:browser/todoapp-multistep.run"
+location = "src/workflow/multistep.js"
+params = [
+  { name = "task", type = "string" },
+  { name = "pause-seconds", type = "u32" },
+]
+return_type = "result<record { title: string, tasks: list<string> }, string>"
+
+# Submitted by todoapp-multistep.run; `-cancellable` lets `just cancel` stop it without skipping the cleanup.
+[[workflow_js]]
+ffqn = "demo:browser/todoapp-steps.run-cancellable"
+location = "src/workflow/steps.js"
+params = [
+  { name = "session", type = "string" },
+  { name = "task", type = "string" },
+  { name = "pause-seconds", type = "u32" },
+]
+return_type = "result<record { title: string, tasks: list<string> }, string>"
+
+# The task list page, on the loopback server that only debug sessions load.
+[[webhook_endpoint_js]]
+name = "page"
+http_server = "debug"
+location = "src/webhook/page.js"
+routes = [{ methods = ["GET"], route = "/" }]

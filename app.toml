@@ -1,0 +1,24 @@
+app_name = "demo-browser"
+# The browser loads the task list from the loopback `debug` server.
+public_http_servers = ["debug"]
+
+[cloud]
+memory.mib = 512
+
+[cloud.integrations.browser]
+type = "browser"
+env = "BROWSER_URL"
+max_ttl.minutes = 60
+
+# Debug sessions may load only the task list page.
+[[cloud.integrations.browser.allowed_host]]
+url_prefix = "http://127.0.0.1:9092/"
+methods = ["GET"]
+
+[public_env]
+BROWSER_URL = {}
+
+[[outbound_http.allowed_host]]
+url_prefix = "${BROWSER_URL}"
+url_regex_suffix = "/v1/sessions(/[A-Za-z0-9_-]+(/steps|/log)?)?$"
+methods = ["GET", "POST", "DELETE"]

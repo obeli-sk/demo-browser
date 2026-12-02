@@ -105,7 +105,7 @@ workflow resumes, its next batch fails, and the supervisor reports the error.
 ```sh
 obelisk generate app-name   # Writes a unique name to app.toml.
 obelisk cloud app push
-obelisk cloud app execution submit demo:browser/todoapp.run -- '"Buy milk"'
+obelisk cloud app execution submit --follow demo:browser/todoapp.run -- '"Buy milk"'
 ```
 
 The cloud binds `BROWSER_URL` to the browser service and runs the `debug` server on the VM's

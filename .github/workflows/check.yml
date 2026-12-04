@@ -24,4 +24,7 @@ jobs:
             extra-trusted-public-keys = obeli-sk.cachix.org-1:31iM9GWSEhAXvvuTWQ7CvAcwvgRzsuJ9yJghywSd3Jw=
       - run: nix develop --command just verify
       - run: nix develop --command ./scripts/dev-deps.sh && git diff --exit-code -- dev-deps.txt
+      # obelisknet-local runs the browser in rootless Bubblewrap, which needs user namespaces.
+      - name: Allow unprivileged user namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: nix develop --command just e2e

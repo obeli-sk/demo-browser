@@ -52,18 +52,6 @@ url_prefix = "${BROWSER_URL}"
 url_regex_suffix = "/v1/sessions$"
 methods = ["GET"]
 
-# What a session loaded, was refused, and ran, for `just log`.
-[[activity_js]]
-ffqn = "demo:browser/session.log"
-location = "src/activity/log.js"
-params = [{ name = "session", type = "string" }]
-return_type = "result<string, string>"
-env_vars = ["BROWSER_URL"]
-[[activity_js.allowed_host]]
-url_prefix = "${BROWSER_URL}"
-url_regex_suffix = "/v1/sessions/[A-Za-z0-9_-]+/log$"
-methods = ["GET"]
-
 # The `debug` server's base URL, which the host decides.
 [[activity_js]]
 ffqn = "demo:browser/config.debug-base-url"

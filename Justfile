@@ -31,9 +31,5 @@ cancel steps="":
 sessions:
   @obelisk execution submit --follow --json demo:browser/session.list | jq -s '.[-1].ok | fromjson'
 
-# What a session loaded, was refused, and ran.
-log session="":
-  @id=$(./scripts/last-run.sh session "$1") && obelisk execution submit --follow --json demo:browser/session.log -- "$(jq -cn --arg value "$id" '$value')" | jq -s '.[-1].ok | fromjson'
-
 e2e:
   ./scripts/e2e.sh

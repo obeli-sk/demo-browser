@@ -41,6 +41,8 @@ todoapp-multistep.run (supervisor)
 - The session lives outside the execution log. The page stays loaded between batches, which is why
   the second batch still sees the task. A session ends on close, at its TTL, or when the browser
   service restarts.
+- Steps, status and logs are available only within the root execution that created the session.
+  Other executions can list or close open sessions for cleanup.
 
 In the cloud, the browser service runs on the app's VM. Locally,
 [obelisknet-local](https://github.com/obeli-sk/obelisknet-local) runs the same service with the
@@ -93,11 +95,13 @@ The session is open and the steps workflow is paused before its first batch. The
 
 ```sh
 just advance   # Run the next batch: add the task, then read the list.
-just log       # The session log: page requests, refused requests, and batches.
 just sessions  # Open sessions and the executions that started them.
 just unpause   # Run the remaining steps.
 just cancel    # Stop the steps; the supervisor still closes the session.
 ```
+
+Read a session log through an activity in its creating execution tree. Browser request denials
+also appear as Obelisk system events, which you can inspect outside that execution.
 
 Pass a pause to sleep between the two batches, for example `just todoapp-multistep 'Buy milk' 30`.
 Restarting `just serve` during the pause ends the session, as a restart of the cloud VM does: the

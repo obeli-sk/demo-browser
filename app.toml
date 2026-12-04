@@ -22,5 +22,5 @@ DEBUG_BASE_URL = { type = "internal", source = "http-server-url", http_server = 
 
 [[outbound_http.allowed_host]]
 url_prefix = "${BROWSER_URL}"
-url_regex_suffix = "/v1/sessions(/[A-Za-z0-9_-]+(/steps|/log)?)?$"
+url_regex_suffix = "/v1/sessions(/[A-Za-z0-9_-]+(/steps)?)?$"
 methods = ["GET", "POST", "DELETE"]

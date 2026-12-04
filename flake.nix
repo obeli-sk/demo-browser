@@ -28,8 +28,10 @@
         devShells.default = pkgs.mkShell {
           nativeBuildInputs = with pkgs; [
             curl
+            gh # scripts/sync-branch-protection.sh
             jq
             just
+            yq-go # scripts/sync-branch-protection.sh
             obelisk.packages.${system}.default
           ]
           # Lightpanda, and so obelisknet-local, is built for x86_64 Linux only.

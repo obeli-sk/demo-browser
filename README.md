@@ -110,7 +110,7 @@ workflow resumes, its next batch fails, and the supervisor reports the error.
 ## Deploy to Obelisk Cloud
 
 ```sh
-obelisk generate app-name   # Writes a unique name to app.toml.
+obelisk generate app-name --update-app-config   # Writes a unique name to app.toml.
 obelisk cloud app push
 obelisk cloud app execution submit --follow demo:browser/todoapp.run -- '"Buy milk"'
 ```

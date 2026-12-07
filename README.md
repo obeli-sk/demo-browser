@@ -115,6 +115,11 @@ obelisk cloud app push
 obelisk cloud app execution submit --follow demo:browser/todoapp.run -- '"Buy milk"'
 ```
 
+To leave `app.toml` unchanged, replace the first command with
+`export OBELISK_APP_NAME=$(obelisk generate app-name)`. The exported name takes precedence over
+`app_name` in `app.toml`, so keep it exported, or pass `--app NAME`, for later `obelisk cloud`
+commands.
+
 The cloud binds `BROWSER_URL` to the browser service, runs the `debug` server on the VM's
 loopback and sets `DEBUG_BASE_URL` to its address. A browser needs at least 512 MiB of `cloud.memory`.
 

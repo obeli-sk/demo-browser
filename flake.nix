@@ -3,7 +3,7 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     flake-utils.url = "github:numtide/flake-utils";
     obelisk = {
-      url = "github:obeli-sk/obelisk/v0.43.0-rc.22";
+      url = "github:obeli-sk/obelisk/v0.43.0-rc.23";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         flake-utils.follows = "flake-utils";
@@ -34,7 +34,7 @@
             yq-go # scripts/sync-branch-protection.sh
             obelisk.packages.${system}.default
           ]
-          # Lightpanda, and so obelisknet-local, is built for x86_64 Linux only.
+          # obelisknet-local builds for x86_64 and aarch64 Linux and aarch64 macOS.
           ++ pkgs.lib.optional (obelisknet-local.packages ? ${system})
             obelisknet-local.packages.${system}.default;
         };

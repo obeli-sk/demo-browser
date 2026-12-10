@@ -135,5 +135,5 @@ loopback and sets `DEBUG_BASE_URL` to its address. A browser needs at least 512 
 | `deployment.toml` | Components and their outbound HTTP |
 | `server.toml` | The local `debug` server and integration origin |
 
-Run `just verify` to check the configuration, and `just e2e` to run both workflows against a fresh
+Run `just verify` to check the configuration, and `just test-e2e` to run both workflows against a fresh
 server and check that no session is left open.

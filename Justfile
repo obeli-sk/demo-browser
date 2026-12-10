@@ -31,5 +31,5 @@ cancel steps="":
 sessions:
   @obelisk execution submit --follow --json demo:browser/session.list | jq -s '.[-1].ok | fromjson'
 
-e2e:
+test-e2e:
   ./scripts/e2e.sh
